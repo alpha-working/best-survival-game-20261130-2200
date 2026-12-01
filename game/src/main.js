@@ -48,6 +48,7 @@ function createState() {
     message: "Gather 3 wood and 2 stone",
     messageTime: 3,
     shake: 0,
+    hitStop: 0,
     nextEnemyId: 1,
     nextStructureId: 1,
     stats: { gathered: 0, crafted: 0, defeated: 0 },
@@ -169,6 +170,14 @@ function update(dt) {
   input.update();
   handleInput();
   if (state.paused || state.mode !== "playing") {
+    input.consumeFrame();
+    return;
+  }
+  if (state.hitStop > 0) {
+    state.hitStop = Math.max(0, state.hitStop - dt);
+    updateEffects(state, dt * 0.35);
+    updateCamera(state, dt);
+    state.messageTime = Math.max(0, state.messageTime - dt);
     input.consumeFrame();
     return;
   }

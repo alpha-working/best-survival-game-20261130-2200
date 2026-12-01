@@ -31,6 +31,12 @@ function buildCamp(state, withPyre = false) {
   }
 }
 
+function buildDefenseCorner(state, wallHp) {
+  const eastWall = state.world.structures.find((structure) => structure.kind === "wall" && structure.x === 1408 && structure.y === 832);
+  if (eastWall) eastWall.hp = wallHp;
+  return eastWall;
+}
+
 export function applyShotScene(state, name) {
   if (!name) return;
   state.paused = true;
@@ -41,29 +47,27 @@ export function applyShotScene(state, name) {
   if (name === "cover") {
     setClock(state, 1, 0.69);
     state.weather = "clear";
-    state.player.x = 1200;
-    state.player.y = 820;
+    state.player.x = 1248;
+    state.player.y = 862;
     buildCamp(state, false);
-    craftRecipe(state, "wall");
-    for (const spot of [{ x: 1408, y: 928 }, { x: 1344, y: 960 }, { x: 1408, y: 736 }, { x: 1312, y: 928 }]) {
-      if (placeStructure(state, "wall", spot).ok) break;
-    }
+    buildDefenseCorner(state, 58);
     give(state, { wood: 6, stone: 4, fiber: 3, berry: 2, meal: 1, resin: 1, bandage: 1 });
     state.player.health = 86;
     state.player.hunger = 64;
     state.player.stamina = 78;
     state.player.warmth = 82;
     state.player.torchTime = 64;
-    state.player.facing = -0.12;
-    state.player.swing = 0.55;
+    state.player.facing = 0.13;
+    state.player.swing = 0.62;
+    state.hitStop = 0.04;
     state.objectiveStage = 2;
-    spawnEnemy(state, "hound", 1485, 762);
-    const coverMite = spawnEnemy(state, "mite", 1010, 722);
-    coverMite.hp = 2;
-    spawnBurst(state, coverMite.x, coverMite.y, "#ffd166", 9);
-    for (const particle of state.particles) { particle.x += particle.vx * 0.22; particle.y += particle.vy * 0.22; }
-    addFloatingText(state, coverMite.x, coverMite.y - 40, "-2", "#fff3b0");
-    addFloatingText(state, 1090, 668, "+1 WOOD", "#b8ff9e");
+    const coverHound = spawnEnemy(state, "hound", 1504, 896);
+    coverHound.hp = 5;
+    coverHound.lunge = 0.2;
+    spawnBurst(state, 1418, 862, "#ffd166", 12);
+    for (const particle of state.particles) { particle.x += particle.vx * 0.35; particle.y += particle.vy * 0.35; }
+    addFloatingText(state, 1390, 818, "WALL HIT", "#ffb3b3");
+    spawnEnemy(state, "mite", 1118, 948);
     state.message = "Dusk: defend the fire";
     state.messageTime = 99;
   } else if (name === "day") {
@@ -88,19 +92,28 @@ export function applyShotScene(state, name) {
   } else if (name === "night") {
     setClock(state, 1, 0.86);
     state.weather = "rain";
-    state.player.x = 1200;
-    state.player.y = 820;
+    state.player.x = 1248;
+    state.player.y = 862;
     buildCamp(state, false);
+    buildDefenseCorner(state, 44);
     give(state, { wood: 3, stone: 2, fiber: 1, berry: 1, meal: 1, resin: 1, bandage: 1 });
     state.player.health = 72;
     state.player.hunger = 48;
     state.player.stamina = 66;
     state.player.warmth = 55;
     state.player.torchTime = 48;
+    state.player.facing = 0.13;
+    state.player.swing = 0.62;
+    state.hitStop = 0.04;
     state.objectiveStage = 2;
-    spawnEnemy(state, "hound", 1430, 798);
-    spawnEnemy(state, "hound", 900, 930);
-    spawnEnemy(state, "mite", 1450, 960);
+    const nightHound = spawnEnemy(state, "hound", 1504, 896);
+    nightHound.hp = 4;
+    nightHound.lunge = 0.2;
+    spawnBurst(state, 1418, 862, "#ffd166", 12);
+    for (const particle of state.particles) { particle.x += particle.vx * 0.35; particle.y += particle.vy * 0.35; }
+    addFloatingText(state, 1390, 818, "WALL HIT", "#ffb3b3");
+    spawnEnemy(state, "hound", 1038, 946);
+    spawnEnemy(state, "mite", 1518, 974);
     state.message = "Rain: keep the fire alive";
     state.messageTime = 99;
   } else if (name === "dawn") {
@@ -116,7 +129,8 @@ export function applyShotScene(state, name) {
     state.player.warmth = 90;
     state.player.torchTime = 0;
     state.objectiveStage = 5;
-    spawnEnemy(state, "hound", 1585, 760);
+    const dawnHound = spawnEnemy(state, "hound", 1490, 824);
+    dawnHound.hp = 6;
     state.message = "Dawn: the pyre still burns";
     state.messageTime = 99;
   }

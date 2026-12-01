@@ -37,6 +37,8 @@ export function spawnEnemy(state, kind, x, y) {
     damage: hound ? 12 : 6,
     attackCooldown: 0,
     hitFlash: 0,
+    recoil: 0,
+    lunge: 0,
     wanderAngle: state.rng.range(0, Math.PI * 2),
     wanderTime: state.rng.range(1, 3),
   };
@@ -77,8 +79,11 @@ export function updateCamera(state, dt) {
   const player = state.player;
   const lookX = (state.input.mouse.x - 640) * 0.13;
   const lookY = (state.input.mouse.y - 360) * 0.1;
-  const targetX = clamp(player.x + lookX - 640, 0, WORLD.width - 1280);
-  const targetY = clamp(player.y + lookY - 360, 0, WORLD.height - 720);
+  const threat = nearestEnemy(state, player, 460);
+  const threatBiasX = threat ? (threat.x - player.x) * 0.12 : 0;
+  const threatBiasY = threat ? (threat.y - player.y) * 0.12 : 0;
+  const targetX = clamp(player.x + lookX + threatBiasX - 640, 0, WORLD.width - 1280);
+  const targetY = clamp(player.y + lookY + threatBiasY - 360, 0, WORLD.height - 720);
   const blend = 1 - Math.pow(0.001, dt);
   state.camera.x += (targetX - state.camera.x) * blend;
   state.camera.y += (targetY - state.camera.y) * blend;
@@ -105,12 +110,17 @@ export function interact(state) {
   const enemy = nearestEnemy(state, player, player.hasAxe ? 104 : 88);
   if (enemy) {
     enemy.hp -= player.hasAxe ? 2 : 1;
-    enemy.hitFlash = 0.18;
-    spawnBurst(state, enemy.x, enemy.y, "#ffd166", 9);
+    enemy.hitFlash = 0.22;
+    enemy.recoil = 0.22;
     const angle = angleTo(player, enemy);
-    enemy.x += Math.cos(angle) * 18;
-    enemy.y += Math.sin(angle) * 18;
-    addFloatingText(state, enemy.x, enemy.y - 34, player.hasAxe ? "-2" : "-1", "#fff3b0");
+    const impactX = enemy.x - Math.cos(angle) * enemy.radius * 0.55;
+    const impactY = enemy.y - Math.sin(angle) * enemy.radius * 0.55;
+    spawnImpactBurst(state, impactX, impactY, "#ffd166");
+    enemy.x += Math.cos(angle) * 26;
+    enemy.y += Math.sin(angle) * 26;
+    state.hitStop = Math.max(state.hitStop || 0, 0.045);
+    state.shake = Math.max(state.shake, 3.5);
+    addFloatingText(state, enemy.x, enemy.y - 44, player.hasAxe ? "-2" : "-1", "#fff3b0");
     state.audio.play("hit");
     if (enemy.hp <= 0) defeatEnemy(state, enemy);
     return enemy.kind === "hound" ? "Struck a Gloomhound" : "Struck a Thorn Mite";
@@ -139,7 +149,7 @@ export function interact(state) {
 export function defeatEnemy(state, enemy) {
   state.enemies = state.enemies.filter((candidate) => candidate !== enemy);
   state.stats.defeated += 1;
-  spawnBurst(state, enemy.x, enemy.y, enemy.kind === "hound" ? "#b388ff" : "#ffb703", 14);
+  spawnImpactBurst(state, enemy.x, enemy.y, enemy.kind === "hound" ? "#b388ff" : "#ffb703");
   if (enemy.kind === "hound" || state.rng.next() < 0.45) {
     state.world.pickups.push({ x: enemy.x, y: enemy.y, item: enemy.kind === "hound" ? "berry" : "fiber", bob: 0 });
   }
@@ -151,6 +161,8 @@ export function updateEnemies(state, dt) {
   for (const enemy of [...state.enemies]) {
     enemy.attackCooldown = Math.max(0, enemy.attackCooldown - dt);
     enemy.hitFlash = Math.max(0, enemy.hitFlash - dt);
+    enemy.recoil = Math.max(0, (enemy.recoil || 0) - dt);
+    enemy.lunge = Math.max(0, (enemy.lunge || 0) - dt);
     const playerDistance = distance(enemy, player);
     const light = lightAt(state, enemy);
     let target = null;
@@ -189,6 +201,7 @@ export function updateEnemies(state, dt) {
     if (targetDistance > attackRange) {
       moveEntity(state, enemy, Math.cos(angle) * speed * dt, Math.sin(angle) * speed * dt);
     } else if (enemy.attackCooldown <= 0) {
+      enemy.lunge = 0.22;
       if (blockingWall) {
         blockingWall.hp -= enemy.damage;
         blockingWall.hp = Math.max(0, blockingWall.hp);
@@ -231,6 +244,24 @@ export function spawnBurst(state, x, y, color, count) {
       maxLife: 0.75,
       color,
       size: state.rng.range(3, 7),
+    });
+  }
+}
+
+export function spawnImpactBurst(state, x, y, color) {
+  state.particles.push({ x, y, vx: 0, vy: 0, life: 0.32, maxLife: 0.32, color, size: 34, ring: true });
+  for (let i = 0; i < 16; i++) {
+    const angle = state.rng.range(0, Math.PI * 2);
+    const speed = state.rng.range(70, 220);
+    state.particles.push({
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 35,
+      life: state.rng.range(0.3, 0.7),
+      maxLife: 0.7,
+      color,
+      size: state.rng.range(5, 10),
     });
   }
 }

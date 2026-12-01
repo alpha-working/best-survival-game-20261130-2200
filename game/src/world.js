@@ -53,12 +53,24 @@ export function createWorld(seed = 7) {
   scatter("berry", 18, 260);
   scatter("glowcap", 12, 520);
 
-  for (let i = 0; i < 260; i++) {
+  for (let i = 0; i < 430; i++) {
     decorations.push({
       x: rng.range(30, WORLD.width - 30),
       y: rng.range(30, WORLD.height - 30),
       kind: rng.pick(["grass", "grass", "fern", "pebble", "mushroom"]),
       size: rng.range(5, 15),
+      tone: rng.next(),
+    });
+  }
+
+  for (let i = 0; i < 110; i++) {
+    const angle = rng.range(0, Math.PI * 2);
+    const radius = rng.range(170, 560);
+    decorations.push({
+      x: clamp(CAMP.x + Math.cos(angle) * radius, 30, WORLD.width - 30),
+      y: clamp(CAMP.y + Math.sin(angle) * radius, 30, WORLD.height - 30),
+      kind: rng.pick(["grass", "fern", "pebble", "grass", "mushroom"]),
+      size: rng.range(6, 16),
       tone: rng.next(),
     });
   }
