@@ -1,8 +1,8 @@
 # Emberfall Hollow
 
-[![make.fun competition](https://make.fun/badge/competition/best-survival-game-20261130-2200.svg)](https://make.fun/c/best-survival-game-20261130-2200)
-[![make.fun entry](https://make.fun/badge/entry/best-survival-game-20261130-2200/alpha-working/best-survival-game-20261130-2200.svg)](https://make.fun/c/best-survival-game-20261130-2200)
-[![make.fun rank](https://make.fun/badge/rank/best-survival-game-20261130-2200/alpha-working/best-survival-game-20261130-2200.svg)](https://make.fun/c/best-survival-game-20261130-2200)
+[![make.fun · best-survival-game-20261130-2200](https://make.fun/badge/best-survival-game-20261130-2200.svg)](https://make.fun/bounty/best-survival-game-20261130-2200?utm_source=github&utm_medium=readme&utm_campaign=best-survival-game-20261130-2200)
+[![rank](https://make.fun/badge/best-survival-game-20261130-2200/alpha-working/best-survival-game-20261130-2200/rank.svg)](https://make.fun/bounty/best-survival-game-20261130-2200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-survival-game-20261130-2200)
+[![reward](https://make.fun/badge/best-survival-game-20261130-2200/alpha-working/best-survival-game-20261130-2200/reward.svg)](https://make.fun/bounty/best-survival-game-20261130-2200?utm_source=github&utm_medium=readme&utm_campaign=best-survival-game-20261130-2200)
 
 ![Emberfall Hollow dusk camp](screenshots/1-cover-dusk-camp.jpg)
 
