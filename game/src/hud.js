@@ -2,7 +2,7 @@ import { HOTBAR, ITEMS, PHASES, RECIPES, VIEW, WORLD } from "./config.js";
 import { clamp } from "./random.js";
 import { canAfford, costText, objectiveText } from "./survival.js";
 import { nearestEnemy } from "./entities.js";
-import { nearestResource } from "./world.js";
+import { nearestResource, nearestStructure } from "./world.js";
 
 const CRAFT_PANEL = { x: 900, y: 338, width: 364, height: 364 };
 const CRAFT_ROW_TOP = 50;
@@ -115,6 +115,9 @@ function drawMinimap(ctx, state) {
     ctx.arc(sx(enemy.x), sy(enemy.y), 4, 0, Math.PI * 2);
     ctx.fill();
   }
+  ctx.strokeStyle = "rgba(255,255,255,0.55)";
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(sx(state.camera.x), sy(state.camera.y), (1280 / WORLD.width) * (width - 16), (720 / WORLD.height) * (height - 16));
   ctx.fillStyle = "#ffffff";
   ctx.beginPath();
   ctx.arc(sx(state.player.x), sy(state.player.y), 5, 0, Math.PI * 2);
@@ -262,8 +265,10 @@ function drawCraftPanel(ctx, state) {
 function drawPromptAndWarnings(ctx, state) {
   const enemy = nearestEnemy(state, state.player, 110);
   const node = nearestResource(state, state.player, 110);
+  const fire = nearestStructure(state, state.player, 150);
   let prompt = "Move WASD · E gather / fight";
   if (state.buildMode) prompt = "Click ground to place";
+  else if (fire && (fire.kind === "campfire" || fire.kind === "pyre") && fire.fuel < 55 && (state.inventory.wood || 0) > 0) prompt = "R — feed fire (−1 Wood)";
   else if (enemy) prompt = enemy.kind === "hound" ? "E — fight Gloomhound" : "E — swat Thorn Mite";
   else if (node) prompt = `E — gather ${node.type === "pine" ? "Ember Pine" : node.type === "basalt" ? "Basalt" : node.type === "reed" ? "Sedge Reed" : node.type === "berry" ? "Berry Bush" : "Glowcap"}`;
 
@@ -285,14 +290,21 @@ function drawPromptAndWarnings(ctx, state) {
     ctx.translate(x, y);
     ctx.rotate(angle);
     ctx.fillStyle = "#ff3860";
+    ctx.strokeStyle = "rgba(255,255,255,0.85)";
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(16, 0);
-    ctx.lineTo(-10, -10);
-    ctx.lineTo(-5, 0);
-    ctx.lineTo(-10, 10);
+    ctx.moveTo(26, 0);
+    ctx.lineTo(-14, -15);
+    ctx.lineTo(-6, 0);
+    ctx.lineTo(-14, 15);
     ctx.closePath();
     ctx.fill();
+    ctx.stroke();
     ctx.restore();
+    ctx.font = "900 12px Arial, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#ffb3c6";
+    ctx.fillText(enemyWarning.kind === "hound" ? "HOUND" : "MITE", x, y + 30);
   }
 
   if (state.messageTime > 0) {

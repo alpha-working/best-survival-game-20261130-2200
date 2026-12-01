@@ -188,7 +188,16 @@ function drawStructure(ctx, state, structure) {
     ctx.lineTo(structure.x, structure.y - 72);
     ctx.lineTo(structure.x + 42, structure.y + 22);
     ctx.stroke();
-    if (structure.fuel > 0) drawFlame(ctx, state, structure.x, structure.y - 58, 1.8);
+    if (structure.fuel > 0) {
+      drawFlame(ctx, state, structure.x, structure.y - 58, 1.8);
+      for (let i = 0; i < 6; i++) {
+        const rise = ((state.elapsed * 22 + i * 26) % 150);
+        const puffX = structure.x + Math.sin(state.elapsed * 1.4 + i * 1.7) * 10 + rise * 0.12;
+        ctx.globalAlpha = 0.72 * (1 - rise / 180);
+        circle(ctx, puffX, structure.y - 118 - rise, 13 + rise * 0.13, "#e8f1f5");
+      }
+      ctx.globalAlpha = 1;
+    }
   }
 
 }
@@ -383,6 +392,13 @@ function drawEnemy(ctx, state, enemy) {
 
   roundedRect(ctx, enemy.x - 29, enemy.y - enemy.radius - 26, 58, 8, 4, "rgba(0,0,0,0.55)");
   roundedRect(ctx, enemy.x - 27, enemy.y - enemy.radius - 24, 54 * (enemy.hp / enemy.maxHp), 4, 2, "#ff6b6b");
+  const enemyName = enemy.kind === "hound" ? "GLOOMHOUND" : "THORN MITE";
+  const nameWidth = enemyName.length * 7.4 + 14;
+  roundedRect(ctx, enemy.x - nameWidth / 2, enemy.y - enemy.radius - 48, nameWidth, 18, 5, "rgba(4,12,16,0.78)");
+  ctx.font = "900 11px Arial, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillStyle = enemy.kind === "hound" ? "#ffb3d9" : "#ffd166";
+  ctx.fillText(enemyName, enemy.x, enemy.y - enemy.radius - 35);
 }
 
 function drawEffects(ctx, state) {
