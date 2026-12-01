@@ -1,5 +1,11 @@
 # Emberfall Hollow
 
+[![make.fun competition](https://make.fun/badge/competition/best-survival-game-20261130-2200.svg)](https://make.fun/c/best-survival-game-20261130-2200)
+[![make.fun entry](https://make.fun/badge/entry/best-survival-game-20261130-2200/alpha-working/best-survival-game-20261130-2200.svg)](https://make.fun/c/best-survival-game-20261130-2200)
+[![make.fun rank](https://make.fun/badge/rank/best-survival-game-20261130-2200/alpha-working/best-survival-game-20261130-2200.svg)](https://make.fun/c/best-survival-game-20261130-2200)
+
+![Emberfall Hollow dusk camp](screenshots/1-cover-dusk-camp.jpg)
+
 A complete original survival game for the make.fun “Make the best survival game” bounty. Mira is stranded in a rain-dark ashwood hollow: gather ember pine, basalt, sedge, berries, and glowcap resin; craft tools and meals; build a campfire, thorn walls, and a signal pyre; then survive the Gloomhounds that hunt after dusk.
 
 ## Play
