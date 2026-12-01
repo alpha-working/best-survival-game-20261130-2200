@@ -29,8 +29,8 @@ function visible(state, x, y, margin = 120) {
 
 function drawGround(ctx, state) {
   const daylight = state.daylight;
-  const top = daylight > 0.6 ? "#315f43" : daylight > 0.25 ? "#274d45" : "#102832";
-  const bottom = daylight > 0.6 ? "#1d4634" : daylight > 0.25 ? "#173a35" : "#081922";
+  const top = daylight > 0.6 ? "#417c54" : daylight > 0.25 ? "#356552" : "#183642";
+  const bottom = daylight > 0.6 ? "#2a5c3e" : daylight > 0.25 ? "#22483d" : "#0d2230";
   const gradient = ctx.createLinearGradient(0, 0, 0, VIEW.height);
   gradient.addColorStop(0, top);
   gradient.addColorStop(1, bottom);
@@ -39,8 +39,8 @@ function drawGround(ctx, state) {
 
   ctx.save();
   ctx.translate(-state.camera.x, -state.camera.y);
-  ellipse(ctx, 1200, 820, 360, 230, "rgba(214, 178, 106, 0.16)");
-  ellipse(ctx, 1200, 820, 255, 160, "rgba(255, 214, 140, 0.10)");
+  ellipse(ctx, 1200, 820, 360, 230, "rgba(214, 178, 106, 0.24)");
+  ellipse(ctx, 1200, 820, 255, 160, "rgba(255, 214, 140, 0.16)");
   ellipse(ctx, 1810, 1110, 260, 150, "rgba(69, 154, 180, 0.42)");
   ellipse(ctx, 1810, 1110, 215, 118, "rgba(111, 205, 226, 0.32)");
   for (const patch of [[760, 620, 150, 70], [980, 1010, 180, 80], [1510, 690, 170, 76], [1660, 980, 150, 66], [560, 980, 130, 58]]) {
@@ -196,17 +196,21 @@ function drawStructure(ctx, state, structure) {
 function drawStructureLabel(ctx, state, structure) {
   if (!visible(state, structure.x, structure.y, 140)) return;
   const label = structure.kind === "campfire" ? "CAMPFIRE" : structure.kind === "wall" ? "THORN WALL" : "SIGNAL PYRE";
-  const labelY = structure.kind === "pyre" ? structure.y - 158 : structure.y - 68;
-  const width = label.length * 8 + 18;
-  roundedRect(ctx, structure.x - width / 2, labelY - 14, width, 19, 6, "rgba(4, 12, 16, 0.72)");
-  ctx.font = "900 11px Arial, sans-serif";
+  const status = structure.kind === "wall" ? `HP ${Math.ceil(structure.hp)}` : `FUEL ${Math.ceil(structure.fuel)}`;
+  const labelY = structure.kind === "pyre" ? structure.y - 176 : structure.y - 84;
+  const width = Math.max(label.length * 11 + 26, 118);
+  roundedRect(ctx, structure.x - width / 2, labelY - 20, width, 42, 8, "rgba(4, 12, 16, 0.8)");
+  ctx.font = "900 16px Arial, sans-serif";
   ctx.textAlign = "center";
   ctx.fillStyle = "#ffe8a3";
   ctx.fillText(label, structure.x, labelY);
+  ctx.font = "900 12px Arial, sans-serif";
+  ctx.fillStyle = "#b8ff9e";
+  ctx.fillText(status, structure.x, labelY + 16);
 
   if (structure.hp < structure.maxHp) {
-    roundedRect(ctx, structure.x - 34, labelY - 26, 68, 8, 4, "rgba(0,0,0,0.55)");
-    roundedRect(ctx, structure.x - 32, labelY - 24, 64 * (structure.hp / structure.maxHp), 4, 2, "#ffd166");
+    roundedRect(ctx, structure.x - 40, labelY - 34, 80, 9, 4, "rgba(0,0,0,0.55)");
+    roundedRect(ctx, structure.x - 38, labelY - 32, 76 * (structure.hp / structure.maxHp), 5, 2, "#ffd166");
   }
 }
 
@@ -244,7 +248,7 @@ function drawPlayer(ctx, state) {
 
   ctx.save();
   ctx.translate(player.x, player.y + bob);
-  ctx.scale(1.32, 1.32);
+  ctx.scale(1.42, 1.42);
   if (player.hurtFlash > 0) ctx.globalAlpha = 0.65;
   ctx.rotate(Math.sin(player.walkCycle) * 0.04);
   ctx.fillStyle = "#0b5f57";
@@ -264,8 +268,8 @@ function drawPlayer(ctx, state) {
   ctx.fill();
   ctx.fillStyle = "#ff8c42";
   ctx.fillRect(-14, -13, 28, 7);
-  ctx.strokeStyle = "rgba(155, 231, 255, 0.65)";
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = "rgba(190, 242, 255, 0.9)";
+  ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.arc(0, -4, 23, -0.9, 0.9);
   ctx.stroke();
@@ -337,9 +341,9 @@ function drawEnemy(ctx, state, enemy) {
     const facing = Math.atan2(state.player.y - enemy.y, state.player.x - enemy.x);
     ctx.rotate(facing);
     ctx.translate(-recoil * 10 + lunge * 8, 0);
-    ellipse(ctx, 0, 0, 42, 22, "#241733");
-    ctx.strokeStyle = "rgba(255, 56, 96, 0.35)";
-    ctx.lineWidth = 3;
+    ellipse(ctx, 0, 0, 42, 22, "#2c1c44");
+    ctx.strokeStyle = "rgba(255, 93, 143, 0.75)";
+    ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.ellipse(0, 0, 43, 23, 0, 0, Math.PI * 2);
     ctx.stroke();
@@ -351,8 +355,8 @@ function drawEnemy(ctx, state, enemy) {
     ctx.lineTo(36, -14);
     ctx.closePath();
     ctx.fill();
-    circle(ctx, 36, -6, 4.5, "#ff3860");
-    circle(ctx, 37, -7, 1.6, "#ffd7e0");
+    circle(ctx, 36, -6, 6, "#ff3860");
+    circle(ctx, 37, -7, 2.2, "#ffd7e0");
     ctx.strokeStyle = "#170d26";
     ctx.lineWidth = 6;
     for (const [x, y] of [[-20, 13], [18, 13], [-16, -13], [20, -12]]) {
@@ -362,7 +366,7 @@ function drawEnemy(ctx, state, enemy) {
       ctx.stroke();
     }
   } else {
-    circle(ctx, 0, 0, 20, "#8a5a12");
+    circle(ctx, 0, 0, 21, "#a86f16");
     ctx.strokeStyle = "#3f2a08";
     ctx.lineWidth = 4;
     for (let i = 0; i < 8; i++) {
@@ -396,7 +400,7 @@ function drawEffects(ctx, state) {
     }
   }
   ctx.globalAlpha = 1;
-  ctx.font = "900 21px Arial, sans-serif";
+  ctx.font = "900 24px Arial, sans-serif";
   ctx.textAlign = "center";
   for (const text of state.floatingTexts) {
     ctx.globalAlpha = clamp(text.life / text.maxLife, 0, 1);
@@ -424,7 +428,7 @@ function drawBuildGhost(ctx, state) {
 }
 
 function drawNightAndWeather(ctx, state) {
-  const darkness = clamp(0.72 - state.daylight * 0.62, 0, 0.66);
+  const darkness = clamp(0.58 - state.daylight * 0.5, 0, 0.52);
   if (darkness > 0.02) {
     ctx.fillStyle = `rgba(4, 10, 28, ${darkness})`;
     ctx.fillRect(0, 0, VIEW.width, VIEW.height);
@@ -461,7 +465,7 @@ function drawNightAndWeather(ctx, state) {
 
   const vignette = ctx.createRadialGradient(640, 360, 260, 640, 360, 760);
   vignette.addColorStop(0, "rgba(0,0,0,0)");
-  vignette.addColorStop(1, "rgba(0,0,0,0.28)");
+  vignette.addColorStop(1, "rgba(0,0,0,0.18)");
   ctx.fillStyle = vignette;
   ctx.fillRect(0, 0, VIEW.width, VIEW.height);
 }

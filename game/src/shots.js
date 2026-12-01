@@ -24,6 +24,8 @@ function buildCamp(state, withPyre = false) {
   placeStructure(state, "campfire", { x: 1280, y: 864 });
   craftRecipe(state, "wall");
   placeStructure(state, "wall", { x: 1408, y: 832 });
+  craftRecipe(state, "wall");
+  placeStructure(state, "wall", { x: 1136, y: 832 });
   craftRecipe(state, "torch");
   if (withPyre) {
     craftRecipe(state, "pyre");
@@ -61,12 +63,12 @@ export function applyShotScene(state, name) {
     state.player.swing = 0.62;
     state.hitStop = 0.04;
     state.objectiveStage = 2;
-    const coverHound = spawnEnemy(state, "hound", 1504, 896);
+    const coverHound = spawnEnemy(state, "hound", 1452, 864);
     coverHound.hp = 5;
     coverHound.lunge = 0.2;
     spawnBurst(state, 1418, 862, "#ffd166", 12);
     for (const particle of state.particles) { particle.x += particle.vx * 0.35; particle.y += particle.vy * 0.35; }
-    addFloatingText(state, 1390, 818, "WALL HIT", "#ffb3b3");
+    addFloatingText(state, 1478, 822, "WALL HIT", "#ffb3b3");
     spawnEnemy(state, "mite", 1118, 948);
     state.message = "Dusk: defend the fire";
     state.messageTime = 99;
@@ -74,11 +76,14 @@ export function applyShotScene(state, name) {
     setClock(state, 1, 0.42);
     state.weather = "clear";
     buildCamp(state, false);
-    state.player.x = 1052;
-    state.player.y = 728;
+    state.player.x = 1220;
+    state.player.y = 800;
     state.player.facing = -2.2;
     state.player.swing = 0.65;
-    give(state, { wood: 3, stone: 2, fiber: 2, berry: 2, meal: 0, resin: 0, bandage: 0 });
+    give(state, { wood: 6, stone: 4, fiber: 3, berry: 2, meal: 1, resin: 2, bandage: 1 });
+    state.buildMode = "wall";
+    state.input.mouse.x = 760;
+    state.input.mouse.y = 520;
     state.player.health = 96;
     state.player.hunger = 74;
     state.player.torchTime = 0;
@@ -86,8 +91,8 @@ export function applyShotScene(state, name) {
     spawnEnemy(state, "mite", 905, 775);
     spawnBurst(state, 1018, 690, "#d7ff8a", 11);
     for (const particle of state.particles) { particle.x += particle.vx * 0.22; particle.y += particle.vy * 0.22; }
-    addFloatingText(state, 1010, 640, "+1 WOOD", "#b8ff9e");
-    state.message = "Gather before dusk";
+    addFloatingText(state, 1010, 682, "+1 WOOD", "#b8ff9e");
+    state.message = "Gather, craft, build before dusk";
     state.messageTime = 99;
   } else if (name === "night") {
     setClock(state, 1, 0.86);
@@ -106,14 +111,14 @@ export function applyShotScene(state, name) {
     state.player.swing = 0.62;
     state.hitStop = 0.04;
     state.objectiveStage = 2;
-    const nightHound = spawnEnemy(state, "hound", 1504, 896);
+    const nightHound = spawnEnemy(state, "hound", 1452, 864);
     nightHound.hp = 4;
     nightHound.lunge = 0.2;
     spawnBurst(state, 1418, 862, "#ffd166", 12);
     for (const particle of state.particles) { particle.x += particle.vx * 0.35; particle.y += particle.vy * 0.35; }
-    addFloatingText(state, 1390, 818, "WALL HIT", "#ffb3b3");
+    addFloatingText(state, 1478, 822, "WALL HIT", "#ffb3b3");
     spawnEnemy(state, "hound", 1038, 946);
-    spawnEnemy(state, "mite", 1518, 974);
+    spawnEnemy(state, "mite", 1420, 980);
     state.message = "Rain: keep the fire alive";
     state.messageTime = 99;
   } else if (name === "dawn") {
@@ -129,7 +134,7 @@ export function applyShotScene(state, name) {
     state.player.warmth = 90;
     state.player.torchTime = 0;
     state.objectiveStage = 5;
-    const dawnHound = spawnEnemy(state, "hound", 1490, 824);
+    const dawnHound = spawnEnemy(state, "hound", 1340, 800);
     dawnHound.hp = 6;
     state.message = "Dawn: the pyre still burns";
     state.messageTime = 99;
