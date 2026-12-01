@@ -1,5 +1,5 @@
 import { WORLD } from "./config.js";
-import { addFloatingText, spawnEnemy } from "./entities.js";
+import { addFloatingText, spawnBurst, spawnEnemy } from "./entities.js";
 import { craftRecipe, placeStructure } from "./survival.js";
 
 function setClock(state, day, clock) {
@@ -44,16 +44,26 @@ export function applyShotScene(state, name) {
     state.player.x = 1200;
     state.player.y = 820;
     buildCamp(state, false);
+    craftRecipe(state, "wall");
+    for (const spot of [{ x: 1408, y: 928 }, { x: 1344, y: 960 }, { x: 1408, y: 736 }, { x: 1312, y: 928 }]) {
+      if (placeStructure(state, "wall", spot).ok) break;
+    }
     give(state, { wood: 6, stone: 4, fiber: 3, berry: 2, meal: 1, resin: 1, bandage: 1 });
     state.player.health = 86;
     state.player.hunger = 64;
     state.player.stamina = 78;
     state.player.warmth = 82;
     state.player.torchTime = 64;
+    state.player.facing = -0.12;
+    state.player.swing = 0.55;
     state.objectiveStage = 2;
-    spawnEnemy(state, "hound", 1555, 765);
-    spawnEnemy(state, "mite", 985, 705);
-    addFloatingText(state, 1035, 650, "+1 WOOD", "#b8ff9e");
+    spawnEnemy(state, "hound", 1485, 762);
+    const coverMite = spawnEnemy(state, "mite", 1010, 722);
+    coverMite.hp = 2;
+    spawnBurst(state, coverMite.x, coverMite.y, "#ffd166", 9);
+    for (const particle of state.particles) { particle.x += particle.vx * 0.22; particle.y += particle.vy * 0.22; }
+    addFloatingText(state, coverMite.x, coverMite.y - 40, "-2", "#fff3b0");
+    addFloatingText(state, 1090, 668, "+1 WOOD", "#b8ff9e");
     state.message = "Dusk: defend the fire";
     state.messageTime = 99;
   } else if (name === "day") {
@@ -70,6 +80,8 @@ export function applyShotScene(state, name) {
     state.player.torchTime = 0;
     state.objectiveStage = 2;
     spawnEnemy(state, "mite", 905, 775);
+    spawnBurst(state, 1018, 690, "#d7ff8a", 11);
+    for (const particle of state.particles) { particle.x += particle.vx * 0.22; particle.y += particle.vy * 0.22; }
     addFloatingText(state, 1010, 640, "+1 WOOD", "#b8ff9e");
     state.message = "Gather before dusk";
     state.messageTime = 99;
@@ -86,7 +98,7 @@ export function applyShotScene(state, name) {
     state.player.warmth = 55;
     state.player.torchTime = 48;
     state.objectiveStage = 2;
-    spawnEnemy(state, "hound", 1545, 730);
+    spawnEnemy(state, "hound", 1430, 798);
     spawnEnemy(state, "hound", 900, 930);
     spawnEnemy(state, "mite", 1450, 960);
     state.message = "Rain: keep the fire alive";

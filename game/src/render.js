@@ -85,6 +85,7 @@ function drawResource(ctx, state, node) {
     circle(ctx, node.x + wobble, node.y - 42, 38, "#14532d");
     circle(ctx, node.x - 24, node.y - 20, 28, "#1d6b3d");
     circle(ctx, node.x + 25, node.y - 20, 28, "#237447");
+    circle(ctx, node.x - 10, node.y - 52, 16, "#2f9e5f");
     circle(ctx, node.x + 12, node.y - 54, 5, "#ffb703");
   } else if (node.type === "basalt") {
     ctx.fillStyle = "#64748b";
@@ -147,7 +148,7 @@ function drawStructure(ctx, state, structure) {
     ctx.moveTo(structure.x + 22, structure.y + 12);
     ctx.lineTo(structure.x - 22, structure.y - 8);
     ctx.stroke();
-    if (structure.fuel > 0) drawFlame(ctx, state, structure.x, structure.y - 8, 1);
+    if (structure.fuel > 0) drawFlame(ctx, state, structure.x, structure.y - 8, 1.3);
   } else if (structure.kind === "wall") {
     ctx.fillStyle = "#7c4a26";
     for (let i = -2; i <= 2; i++) {
@@ -202,6 +203,10 @@ function drawFlame(ctx, state, x, y, scale) {
   flame(21 * scale, 38 * scale, "#ff7b00", flicker * 0.35);
   flame(13 * scale, 27 * scale, "#ffb703", flicker * 0.2);
   flame(6 * scale, 16 * scale, "#fff3b0", 0);
+  for (let i = 0; i < 5; i++) {
+    const rise = ((state.elapsed * 26 + i * 17 + x * 0.05) % 46) * scale;
+    circle(ctx, x + Math.sin(state.elapsed * 3 + i * 2.1) * 9 * scale, y - 14 * scale - rise, 2.2 * scale, "#ffd166");
+  }
 }
 
 function drawPickup(ctx, state, pickup) {
@@ -218,6 +223,7 @@ function drawPlayer(ctx, state) {
 
   ctx.save();
   ctx.translate(player.x, player.y + bob);
+  ctx.scale(1.32, 1.32);
   if (player.hurtFlash > 0) ctx.globalAlpha = 0.65;
   ctx.rotate(Math.sin(player.walkCycle) * 0.04);
   ctx.fillStyle = "#0f766e";
@@ -272,6 +278,7 @@ function drawEnemy(ctx, state, enemy) {
   ellipse(ctx, enemy.x, enemy.y + 20, enemy.radius, 8, "rgba(0,0,0,0.3)");
   ctx.save();
   ctx.translate(enemy.x, enemy.y);
+  ctx.scale(enemy.kind === "hound" ? 1.28 : 1.22, enemy.kind === "hound" ? 1.28 : 1.22);
   if (enemy.hitFlash > 0) ctx.globalAlpha = 0.55;
 
   if (enemy.kind === "hound") {
@@ -286,7 +293,8 @@ function drawEnemy(ctx, state, enemy) {
     ctx.lineTo(36, -14);
     ctx.closePath();
     ctx.fill();
-    circle(ctx, 36, -6, 3, "#ff3860");
+    circle(ctx, 36, -6, 4.5, "#ff3860");
+    circle(ctx, 37, -7, 1.6, "#ffd7e0");
     ctx.strokeStyle = "#170d26";
     ctx.lineWidth = 6;
     for (const [x, y] of [[-20, 13], [18, 13], [-16, -13], [20, -12]]) {

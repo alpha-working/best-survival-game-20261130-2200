@@ -106,6 +106,7 @@ export function interact(state) {
   if (enemy) {
     enemy.hp -= player.hasAxe ? 2 : 1;
     enemy.hitFlash = 0.18;
+    spawnBurst(state, enemy.x, enemy.y, "#ffd166", 9);
     const angle = angleTo(player, enemy);
     enemy.x += Math.cos(angle) * 18;
     enemy.y += Math.sin(angle) * 18;
@@ -122,7 +123,7 @@ export function interact(state) {
     node.wobble += 1.8;
     addItem(state, spec.item, spec.yield);
     addFloatingText(state, node.x, node.y - 48, `+1 ${spec.item.toUpperCase()}`, "#b8ff9e");
-    spawnBurst(state, node.x, node.y, "#d7ff8a", 7);
+    spawnBurst(state, node.x, node.y, "#d7ff8a", 11);
     state.audio.play("gather");
     if (node.hp <= 0) node.respawn = node.type === "berry" ? 42 : 55;
     if (state.objectiveStage === 0 && (state.inventory.wood || 0) >= 3 && (state.inventory.stone || 0) >= 2) {
